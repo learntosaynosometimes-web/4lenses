@@ -1,0 +1,524 @@
+<!-- ============================================================
+     Four Lenses &mdash; Self-Assessment Diagnostic (embeddable widget)
+     Fixed 1120x630 (16:9) stage, scaled to fill a responsive frame.
+       - Frame: max-width 1680px, padding-bottom 56.25%
+       - Stage authored at 1120x630, transform-origin top left
+       - Scale = min(frameWidth / 1120, 1.5)  (caps at 1680x945)
+     Namespaced (#fl4), IIFE-wrapped, transparent background, no deps.
+     ============================================================ -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div id="fl4-diagnostic" data-fl4>
+  <div class="fl4-frame" id="fl4-frame">
+    <div class="fl4-stageroot" id="fl4-stageroot">
+      <div class="fl4-progress" aria-hidden="true"><div class="fl4-progress-fill" id="fl4-progress-fill"></div></div>
+      <div class="fl4-topbar">
+        <span class="fl4-brand">Teaching Essentials &middot; Critical Reflection</span>
+        <span class="fl4-step-count" id="fl4-step-count"></span>
+      </div>
+      <div class="fl4-stage" id="fl4-stage" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ================= SCOPED STYLES (#fl4-diagnostic) ================= */
+#fl4-diagnostic{
+  --fl4-sea:#082e34; --fl4-teal:#0e7c86; --fl4-tealb:#159aa4; --fl4-aqua:#54c7c3;
+  --fl4-glass:#eef6f5; --fl4-mist:#f7fbfa; --fl4-line:#e2edec; --fl4-line2:#d3e4e2;
+  --fl4-ink:#122a2e; --fl4-soft:#5a7378; --fl4-faint:#8aa2a5;
+  --fl4-gold:#b07d1e; --fl4-goldsoft:#f6edd9; --fl4-warn:#b5623a;
+  all:initial;
+  display:block; box-sizing:border-box;
+  font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--fl4-ink); background:transparent; width:100%;
+  -webkit-font-smoothing:antialiased;
+}
+#fl4-diagnostic *,#fl4-diagnostic *::before,#fl4-diagnostic *::after{box-sizing:border-box}
+#fl4-diagnostic h1,#fl4-diagnostic h2,#fl4-diagnostic h3,#fl4-diagnostic h4{font-family:'Lora',Georgia,serif;font-weight:600;margin:0;line-height:1.14;letter-spacing:-.01em}
+#fl4-diagnostic p{margin:0}
+#fl4-diagnostic button{font-family:inherit}
+
+/* ---- Responsive frame + scaled stage ---- */
+#fl4-diagnostic .fl4-frame{position:relative;width:100%;max-width:1680px;margin:0 auto}
+#fl4-diagnostic .fl4-frame::before{content:"";display:block;padding-bottom:56.25%}
+#fl4-diagnostic .fl4-stageroot{
+  position:absolute;top:0;left:0;
+  width:1120px;height:630px;
+  transform-origin:top left;
+  background:#ffffff;
+  border:1px solid var(--fl4-line);
+  border-radius:22px;
+  box-shadow:0 40px 90px -50px rgba(8,46,52,.5), 0 2px 8px -4px rgba(8,46,52,.12);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+}
+
+/* Progress */
+#fl4-diagnostic .fl4-progress{height:4px;background:var(--fl4-glass);flex:none}
+#fl4-diagnostic .fl4-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--fl4-teal),var(--fl4-aqua));
+  transition:width .6s cubic-bezier(.4,0,.2,1);border-radius:0 4px 4px 0}
+
+/* Top bar */
+#fl4-diagnostic .fl4-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:22px 54px 0}
+#fl4-diagnostic .fl4-brand{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--fl4-faint);font-weight:500}
+#fl4-diagnostic .fl4-step-count{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;color:var(--fl4-soft)}
+
+/* Stage */
+#fl4-diagnostic .fl4-stage{flex:1;min-height:0;padding:26px 54px 40px;display:flex;flex-direction:column;
+  transition:opacity .26s ease, transform .26s ease}
+#fl4-diagnostic .fl4-stage.fl4-leaving{opacity:0;transform:translateY(8px)}
+
+/* ---------- Intro ---------- */
+#fl4-diagnostic .fl4-intro{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px}
+#fl4-diagnostic .fl4-eyebrow{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--fl4-teal);margin-bottom:22px}
+#fl4-diagnostic .fl4-intro h1{font-size:48px;color:var(--fl4-sea);max-width:17ch;margin-bottom:22px}
+#fl4-diagnostic .fl4-intro p{font-size:20px;color:var(--fl4-soft);max-width:60ch;margin-bottom:16px;line-height:1.55}
+#fl4-diagnostic .fl4-intro .fl4-meta{font-size:15px;color:var(--fl4-faint);margin-bottom:30px}
+#fl4-diagnostic .fl4-lens-chips{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 30px}
+#fl4-diagnostic .fl4-chip{font-size:14px;color:var(--fl4-teal);background:var(--fl4-glass);
+  border:1px solid var(--fl4-line2);border-radius:100px;padding:7px 16px}
+
+/* ---------- Question (two columns) ---------- */
+#fl4-diagnostic .fl4-q{flex:1;display:grid;grid-template-columns:42% 58%;gap:48px;min-height:0}
+#fl4-diagnostic .fl4-q-left{display:flex;flex-direction:column;justify-content:center}
+#fl4-diagnostic .fl4-q-lens{display:flex;align-items:center;gap:11px;margin-bottom:20px;flex-wrap:wrap}
+#fl4-diagnostic .fl4-q-lens .fl4-dot{width:11px;height:11px;border-radius:50%;background:var(--fl4-aqua);flex:none}
+#fl4-diagnostic .fl4-q-lens span{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--fl4-teal);font-weight:600}
+#fl4-diagnostic .fl4-q-lens small{font-family:'Lora',serif;font-style:italic;font-size:15px;color:var(--fl4-faint);letter-spacing:0;text-transform:none;width:100%}
+#fl4-diagnostic .fl4-q-text{font-family:'Lora',serif;font-size:34px;color:var(--fl4-sea);line-height:1.26}
+#fl4-diagnostic .fl4-q-right{display:flex;flex-direction:column;justify-content:center;min-height:0}
+#fl4-diagnostic .fl4-options{display:flex;flex-direction:column;gap:11px}
+#fl4-diagnostic .fl4-option{
+  display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+  background:#fff;border:1.5px solid var(--fl4-line2);border-radius:14px;
+  padding:15px 20px;cursor:pointer;color:var(--fl4-ink);font-size:18px;
+  transition:border-color .18s, background .18s, transform .12s, box-shadow .18s;
+}
+#fl4-diagnostic .fl4-option:hover{border-color:var(--fl4-tealb);background:var(--fl4-mist);transform:translateY(-1px)}
+#fl4-diagnostic .fl4-option .fl4-key{flex:none;width:30px;height:30px;border-radius:9px;background:var(--fl4-glass);
+  display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--fl4-teal);transition:.18s}
+#fl4-diagnostic .fl4-option .fl4-olabel{flex:1;font-weight:500}
+#fl4-diagnostic .fl4-option .fl4-check{flex:none;width:22px;height:22px;opacity:0;transform:scale(.6);transition:.2s;color:#fff}
+#fl4-diagnostic .fl4-option.fl4-selected{border-color:var(--fl4-teal);
+  background:linear-gradient(135deg,var(--fl4-teal),var(--fl4-tealb));color:#fff;box-shadow:0 12px 26px -14px rgba(14,124,134,.8)}
+#fl4-diagnostic .fl4-option.fl4-selected .fl4-key{background:rgba(255,255,255,.22);color:#fff}
+#fl4-diagnostic .fl4-option.fl4-selected .fl4-check{opacity:1;transform:scale(1)}
+#fl4-diagnostic .fl4-qnav{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+
+/* Shared nav / buttons */
+#fl4-diagnostic .fl4-back{background:none;border:none;cursor:pointer;color:var(--fl4-soft);font-size:15px;font-weight:500;
+  padding:8px 2px;display:inline-flex;align-items:center;gap:7px;transition:color .18s}
+#fl4-diagnostic .fl4-back:hover{color:var(--fl4-teal)}
+#fl4-diagnostic .fl4-back svg{width:16px;height:16px}
+#fl4-diagnostic .fl4-hint{font-size:13px;color:var(--fl4-faint)}
+#fl4-diagnostic .fl4-btn{font-size:16px;font-weight:600;cursor:pointer;color:#fff;border:none;
+  background:linear-gradient(135deg,var(--fl4-teal),var(--fl4-tealb));border-radius:100px;padding:14px 30px;
+  transition:transform .16s, box-shadow .18s;box-shadow:0 14px 30px -14px rgba(14,124,134,.75);display:inline-flex;align-items:center;gap:10px}
+#fl4-diagnostic .fl4-btn:hover{transform:translateY(-2px);box-shadow:0 20px 38px -14px rgba(14,124,134,.85)}
+#fl4-diagnostic .fl4-btn svg{width:18px;height:18px}
+#fl4-diagnostic .fl4-btn--ghost{background:none;color:var(--fl4-teal);border:1.5px solid var(--fl4-line2);box-shadow:none;padding:12px 24px}
+#fl4-diagnostic .fl4-btn--ghost:hover{border-color:var(--fl4-teal);background:var(--fl4-mist);transform:none}
+
+/* ---------- Results: Scorecard ---------- */
+#fl4-diagnostic .fl4-results{flex:1;display:flex;flex-direction:column;min-height:0}
+#fl4-diagnostic .fl4-score-main{flex:1;display:grid;grid-template-columns:36% 64%;gap:46px;min-height:0}
+#fl4-diagnostic .fl4-score-left{display:flex;flex-direction:column;justify-content:center}
+#fl4-diagnostic .fl4-ring{position:relative;width:150px;height:150px;margin-bottom:20px}
+#fl4-diagnostic .fl4-ring svg{transform:rotate(-90deg)}
+#fl4-diagnostic .fl4-ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#fl4-diagnostic .fl4-ring-num b{font-family:'Lora',serif;font-size:44px;color:var(--fl4-sea);line-height:1}
+#fl4-diagnostic .fl4-ring-num span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--fl4-soft);margin-top:4px}
+#fl4-diagnostic .fl4-verdict-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--fl4-teal);font-weight:600}
+#fl4-diagnostic .fl4-score-left h2{font-size:29px;color:var(--fl4-sea);margin:9px 0 11px}
+#fl4-diagnostic .fl4-score-left p{font-size:16px;color:var(--fl4-soft);line-height:1.5;max-width:40ch}
+#fl4-diagnostic .fl4-score-right{display:flex;flex-direction:column;justify-content:center;min-height:0}
+#fl4-diagnostic .fl4-bars{display:grid;gap:15px}
+#fl4-diagnostic .fl4-bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;gap:12px}
+#fl4-diagnostic .fl4-bar-name{font-weight:600;color:var(--fl4-sea);font-size:17px}
+#fl4-diagnostic .fl4-bar-name small{font-weight:400;color:var(--fl4-faint);font-family:'Lora',serif;font-style:italic;font-size:14px;margin-left:9px}
+#fl4-diagnostic .fl4-bar-band{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 11px;border-radius:100px;white-space:nowrap}
+#fl4-diagnostic .fl4-bar-track{height:12px;border-radius:100px;background:var(--fl4-glass);overflow:hidden}
+#fl4-diagnostic .fl4-bar-fill{height:100%;width:0;border-radius:100px;transition:width 1.05s cubic-bezier(.2,.7,.2,1)}
+#fl4-diagnostic .fl4-bar-score{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--fl4-faint);margin-top:5px}
+#fl4-diagnostic .fl4-bar-row.fl4-weakest .fl4-bar-name::after{content:'PRIORITY';font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;
+  background:var(--fl4-goldsoft);color:var(--fl4-gold);padding:3px 8px;border-radius:5px;margin-left:11px;vertical-align:middle}
+#fl4-diagnostic .fl4-band-blind{background:#f3e2d7;color:var(--fl4-warn)}
+#fl4-diagnostic .fl4-band-partial{background:var(--fl4-goldsoft);color:var(--fl4-gold)}
+#fl4-diagnostic .fl4-band-clear{background:var(--fl4-glass);color:var(--fl4-teal)}
+#fl4-diagnostic .fl4-fill-blind{background:linear-gradient(90deg,#d98b57,#b07d1e)}
+#fl4-diagnostic .fl4-fill-partial{background:linear-gradient(90deg,#dCa945,var(--fl4-aqua))}
+#fl4-diagnostic .fl4-fill-clear{background:linear-gradient(90deg,var(--fl4-teal),var(--fl4-aqua))}
+
+/* Results footer nav */
+#fl4-diagnostic .fl4-res-nav{flex:none;display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--fl4-line)}
+#fl4-diagnostic .fl4-res-nav .fl4-nav-right{display:flex;gap:12px;align-items:center}
+
+/* ---------- Results: Recommendations ---------- */
+#fl4-diagnostic .fl4-recs-screen{flex:1;display:flex;flex-direction:column;min-height:0}
+#fl4-diagnostic .fl4-recs-head{flex:none;margin-bottom:16px}
+#fl4-diagnostic .fl4-recs-head .fl4-verdict-label{display:block;margin-bottom:7px}
+#fl4-diagnostic .fl4-recs-head h2{font-size:26px;color:var(--fl4-sea)}
+#fl4-diagnostic .fl4-recs-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;padding-right:4px}
+#fl4-diagnostic .fl4-rec{display:flex;gap:14px;padding:16px 18px;border:1px solid var(--fl4-line);border-radius:15px;background:#fff}
+#fl4-diagnostic .fl4-rec-tag{flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:#fff;
+  background:linear-gradient(140deg,var(--fl4-teal),var(--fl4-aqua));padding:6px 9px;border-radius:8px;height:fit-content;text-align:center;min-width:58px}
+#fl4-diagnostic .fl4-rec-body h4{font-size:17px;color:var(--fl4-sea);margin:0 0 5px}
+#fl4-diagnostic .fl4-rec-body .fl4-rec-status{font-weight:600;color:var(--fl4-ink)}
+#fl4-diagnostic .fl4-rec-body p{font-size:14px;color:var(--fl4-soft);margin:0;line-height:1.45}
+#fl4-diagnostic .fl4-rec--full{grid-column:1 / -1}
+#fl4-diagnostic .fl4-together{flex:none;margin-top:14px;padding:18px 22px;border-radius:16px;
+  background:linear-gradient(140deg,var(--fl4-sea),var(--fl4-teal));color:#eafafa;display:flex;gap:15px;align-items:flex-start}
+#fl4-diagnostic .fl4-together svg{flex:none;width:22px;height:22px;color:var(--fl4-aqua);margin-top:2px}
+#fl4-diagnostic .fl4-together h4{color:#f4ffff;font-size:16px;margin-bottom:5px}
+#fl4-diagnostic .fl4-together p{color:#cfeae9;font-size:14px;line-height:1.5;max-width:78ch}
+
+/* Triangulation strip (scorecard) */
+#fl4-diagnostic .fl4-tri{margin-top:14px;display:flex;gap:11px;align-items:center;font-size:14px;color:var(--fl4-soft)}
+#fl4-diagnostic .fl4-tri svg{flex:none;width:18px;height:18px;color:var(--fl4-teal)}
+#fl4-diagnostic .fl4-tri b{color:var(--fl4-teal)}
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce){#fl4-diagnostic *{transition:none !important}}
+
+/* Print: expose everything cleanly */
+@media print{
+  #fl4-diagnostic .fl4-frame::before{display:none}
+  #fl4-diagnostic .fl4-stageroot{position:static;width:100%;height:auto;transform:none !important;box-shadow:none;border:none}
+}
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.getElementById('fl4-diagnostic');
+  if(!root || root.dataset.fl4Init) return;
+  root.dataset.fl4Init = "1";
+
+  /* ---------- Frame scaling ---------- */
+  var frame = root.querySelector('#fl4-frame');
+  var stageroot = root.querySelector('#fl4-stageroot');
+  var DESIGN_W = 1120, MAX_SCALE = 1.5;
+  function fit(){
+    var w = frame.clientWidth || frame.getBoundingClientRect().width;
+    if(!w) return;
+    var s = Math.min(w / DESIGN_W, MAX_SCALE);
+    stageroot.style.transform = 'scale(' + s + ')';
+  }
+  if(typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(fit).observe(frame);
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  setTimeout(fit, 0); setTimeout(fit, 200);
+
+  /* ---------- Data ---------- */
+  var SCALE = [
+    {v:0,l:'Never'},{v:1,l:'Rarely'},{v:2,l:'Sometimes'},{v:3,l:'Often'},{v:4,l:'Routinely'}
+  ];
+  var LENSES = [
+    {
+      name:"Students' eyes", sub:"What is actually landing?",
+      qs:[
+        "I collect anonymous feedback on what students find confusing while a unit is still running, not just at the end.",
+        "I use quick in-class checks, such as minute papers or a muddiest-point card, to see what is landing before I move on.",
+        "When students give me feedback, I change something and tell them what changed."
+      ],
+      rec:{ title:"Start with a one-minute paper",
+        text:"Close your next class with one question: &ldquo;What was the muddiest point today?&rdquo; Collect the answers on the way out and report back what you will change." }
+    },
+    {
+      name:"Colleagues' perceptions", sub:"A second trained eye",
+      qs:[
+        "A colleague has observed my teaching in the past year.",
+        "I have a trusted colleague I talk through teaching decisions with honestly.",
+        "I act on what colleagues notice about how my students respond."
+      ],
+      rec:{ title:"Set up a teaching square",
+        text:"Invite a peer into one class this term, and observe one of theirs. A second eye catches patterns you are too close to see, and the observer often gains as much as the observed." }
+    },
+    {
+      name:"Personal experience", sub:"My own habits as a learner",
+      qs:[
+        "I keep some form of reflective record, such as a log, journal or notes, on how my classes are going.",
+        "After a class, I notice and name the assumptions I made about what students understood.",
+        "I catch myself when &ldquo;I found this easy&rdquo; or &ldquo;this worked before&rdquo; is standing in for evidence."
+      ],
+      rec:{ title:"Keep a two-line teaching log",
+        text:"After each class, note one assumption you made about student understanding and whether any evidence backed it. Over weeks, the intuitions you trust without testing become visible." }
+    },
+    {
+      name:"Theory and scholarship", sub:"The wider evidence base",
+      qs:[
+        "I have read something on how students learn, in my discipline or generally, in the past semester.",
+        "I test what I read against my own classroom rather than taking it at face value.",
+        "When I try a new approach, I can point to a rationale beyond &ldquo;it feels right.&rdquo;"
+      ],
+      rec:{ title:"Read one thing against your practice",
+        text:"Pick a single article on how students learn in your discipline and ask what it predicts about a class you just taught. Let the literature interrogate your evidence." }
+    }
+  ];
+
+  var QUESTIONS = [];
+  LENSES.forEach(function(lens, li){
+    lens.qs.forEach(function(t, qi){
+      QUESTIONS.push({ lensIndex:li, lensNo:li+1, lensName:lens.name, lensSub:lens.sub, text:t });
+    });
+  });
+  var N = QUESTIONS.length;        // 12
+  var STEP_SCORE = N;              // 12
+  var STEP_RECS  = N + 1;          // 13
+
+  var state = { step:-1, answers:new Array(N).fill(null), results:null };
+
+  var stage = root.querySelector('#fl4-stage');
+  var progressFill = root.querySelector('#fl4-progress-fill');
+  var stepCount = root.querySelector('#fl4-step-count');
+
+  /* ---------- Icons ---------- */
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  var ICON_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
+  var ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>';
+  var ICON_LENS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+
+  function setProgress(){
+    var pct = state.step < 0 ? 0 : (state.step >= N ? 100 : (state.step / N * 100));
+    progressFill.style.width = pct + '%';
+    if(state.step >= 0 && state.step < N) stepCount.textContent = 'Question ' + (state.step+1) + ' of ' + N;
+    else if(state.step === STEP_SCORE) stepCount.textContent = 'Your scorecard';
+    else if(state.step === STEP_RECS) stepCount.textContent = 'Where to look next';
+    else stepCount.textContent = '';
+  }
+
+  function transition(buildFn){
+    stage.classList.add('fl4-leaving');
+    setTimeout(function(){
+      buildFn(); setProgress(); fit();
+      stage.classList.remove('fl4-leaving');
+      stage.scrollTop = 0;
+    }, 190);
+  }
+
+  /* ---------- Intro ---------- */
+  function renderIntro(){
+    stage.innerHTML =
+      '<div class="fl4-intro">'+
+        '<span class="fl4-eyebrow">Four Lenses Self-Check</span>'+
+        '<h1>How well do you know how your students are learning?</h1>'+
+        '<p>Twelve short questions across Brookfield&rsquo;s four lenses. Answer for how you teach now. The aim is to find the window your evidence is thinnest through, not to score full marks.</p>'+
+        '<div class="fl4-lens-chips">'+
+          '<span class="fl4-chip">Students&rsquo; eyes</span>'+
+          '<span class="fl4-chip">Colleagues</span>'+
+          '<span class="fl4-chip">Personal experience</span>'+
+          '<span class="fl4-chip">Theory</span>'+
+        '</div>'+
+        '<p class="fl4-meta">Takes about three minutes. Your answers stay in your browser.</p>'+
+        '<div><button type="button" class="fl4-btn" id="fl4-begin">Begin '+ICON_ARROW+'</button></div>'+
+      '</div>';
+    root.querySelector('#fl4-begin').addEventListener('click', function(){ go(0); });
+  }
+
+  /* ---------- Question ---------- */
+  function renderQuestion(i){
+    var q = QUESTIONS[i];
+    var current = state.answers[i];
+    var opts = SCALE.map(function(s){
+      var sel = (current === s.v) ? ' fl4-selected' : '';
+      return '<button type="button" class="fl4-option'+sel+'" data-val="'+s.v+'">'+
+        '<span class="fl4-key">'+(s.v+1)+'</span>'+
+        '<span class="fl4-olabel">'+s.l+'</span>'+
+        '<span class="fl4-check">'+ICON_CHECK+'</span>'+
+      '</button>';
+    }).join('');
+
+    stage.innerHTML =
+      '<div class="fl4-q">'+
+        '<div class="fl4-q-left">'+
+          '<div class="fl4-q-lens"><span class="fl4-dot"></span><span>Lens '+q.lensNo+' &middot; '+q.lensName+'</span><small>'+q.lensSub+'</small></div>'+
+          '<div class="fl4-q-text">'+q.text+'</div>'+
+        '</div>'+
+        '<div class="fl4-q-right">'+
+          '<div class="fl4-options">'+opts+'</div>'+
+          '<div class="fl4-qnav">'+
+            '<button type="button" class="fl4-back" id="fl4-back">'+ICON_BACK+' Back</button>'+
+            '<span class="fl4-hint">Tap an answer, or press 1 to 5</span>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+
+    stage.querySelectorAll('.fl4-option').forEach(function(btn){
+      btn.addEventListener('click', function(){ choose(i, parseInt(btn.dataset.val,10)); });
+    });
+    root.querySelector('#fl4-back').addEventListener('click', function(){ go(i-1); });
+  }
+
+  function choose(i, val){
+    state.answers[i] = val;
+    stage.querySelectorAll('.fl4-option').forEach(function(b){
+      b.classList.toggle('fl4-selected', parseInt(b.dataset.val,10) === val);
+    });
+    setTimeout(function(){ go(i+1); }, 370);
+  }
+
+  function go(step){
+    if(step < 0) step = -1;
+    state.step = step;
+    if(step === -1) transition(renderIntro);
+    else if(step === STEP_SCORE){ computeResults(); transition(renderScore); }
+    else if(step === STEP_RECS) transition(renderRecs);
+    else transition(function(){ renderQuestion(step); });
+  }
+
+  /* Keyboard 1-5 */
+  document.addEventListener('keydown', function(e){
+    if(state.step < 0 || state.step >= N) return;
+    if(!root.contains(document.activeElement) && document.activeElement !== document.body) return;
+    var k = parseInt(e.key,10);
+    if(k >= 1 && k <= 5) choose(state.step, k-1);
+  });
+
+  /* ---------- Scoring ---------- */
+  function bandFor(score){
+    if(score <= 4) return {key:'blind', label:'Blind spot', metaphor:'black box'};
+    if(score <= 8) return {key:'partial', label:'Partial view', metaphor:'frosted glass'};
+    return {key:'clear', label:'Clear view', metaphor:'glass'};
+  }
+  function computeResults(){
+    var lensScores = LENSES.map(function(lens, li){
+      var s = 0; for(var i=0;i<3;i++){ s += (state.answers[li*3 + i] || 0); }
+      return { lens:lens, li:li, score:s, band:bandFor(s) };
+    });
+    var total = lensScores.reduce(function(a,b){ return a+b.score; }, 0);
+    var scoresOnly = lensScores.map(function(l){ return l.score; });
+    var maxS = Math.max.apply(null, scoresOnly), minS = Math.min.apply(null, scoresOnly);
+    var hasWeakest = (minS !== maxS);
+    var weakest = lensScores.slice().sort(function(a,b){ return a.score-b.score; })[0];
+    var strongest = lensScores.filter(function(l){ return l.score===maxS; })[0];
+
+    var vLabel, vTitle, vText;
+    if(total <= 19){
+      vLabel='Black box'; vTitle='Mostly running on assumption';
+      vText='Your read on how students are learning rests largely on your own vantage point. The encouraging part: a couple of small, regular evidence habits would move this quickly.';
+    } else if(total <= 35){
+      vLabel='Frosted glass'; vTitle='A partial, uneven picture';
+      vText='You gather real evidence through some lenses but lean on assumption in others. The risk is over-trusting the lens you know best, so shore up your weakest one.';
+    } else {
+      vLabel='Glass box'; vTitle='A well-triangulated view';
+      vText='You draw evidence from across the lenses, so your account of student learning has more than one witness. Keep the habits current, and watch for any single lens quietly slipping.';
+    }
+    state.results = {
+      lensScores:lensScores, total:total, pct:Math.round(total/48*100),
+      maxS:maxS, minS:minS, hasWeakest:hasWeakest, weakest:weakest, strongest:strongest,
+      vLabel:vLabel, vTitle:vTitle, vText:vText
+    };
+  }
+
+  /* ---------- Scorecard screen ---------- */
+  function renderScore(){
+    var R = state.results;
+    var circ = 2 * Math.PI * 54;
+
+    var barsHtml = R.lensScores.map(function(ls){
+      return '<div class="fl4-bar-row'+((R.hasWeakest && ls===R.weakest)?' fl4-weakest':'')+'">'+
+        '<div class="fl4-bar-top">'+
+          '<span class="fl4-bar-name">'+ls.lens.name+'<small>'+ls.lens.sub+'</small></span>'+
+          '<span class="fl4-bar-band fl4-band-'+ls.band.key+'">'+ls.band.label+'</span>'+
+        '</div>'+
+        '<div class="fl4-bar-track"><div class="fl4-bar-fill fl4-fill-'+ls.band.key+'" data-w="'+(ls.score/12*100)+'"></div></div>'+
+        '<div class="fl4-bar-score">'+ls.score+' of 12 &middot; '+ls.band.metaphor+'</div>'+
+      '</div>';
+    }).join('');
+
+    var triHtml = '';
+    if(R.maxS - R.minS >= 5){
+      triHtml = '<div class="fl4-tri">'+ICON_LENS+'<span><b>Mind the imbalance.</b> Your strongest lens ('+R.strongest.lens.name+') is well ahead of your weakest ('+R.weakest.lens.name+'). Confidence is only earned when several lenses agree.</span></div>';
+    }
+
+    stage.innerHTML =
+      '<div class="fl4-results">'+
+        '<div class="fl4-score-main">'+
+          '<div class="fl4-score-left">'+
+            '<div class="fl4-ring">'+
+              '<svg width="150" height="150" viewBox="0 0 132 132">'+
+                '<circle cx="66" cy="66" r="54" fill="none" stroke="#eef6f5" stroke-width="11"></circle>'+
+                '<circle id="fl4-ring-arc" cx="66" cy="66" r="54" fill="none" stroke="url(#fl4grad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ+'"></circle>'+
+                '<defs><linearGradient id="fl4grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7c86"></stop><stop offset="1" stop-color="#54c7c3"></stop></linearGradient></defs>'+
+              '</svg>'+
+              '<div class="fl4-ring-num"><b>'+R.total+'</b><span>of 48</span></div>'+
+            '</div>'+
+            '<span class="fl4-verdict-label">'+R.vLabel+' &middot; '+R.pct+'%</span>'+
+            '<h2>'+R.vTitle+'</h2>'+
+            '<p>'+R.vText+'</p>'+
+            triHtml+
+          '</div>'+
+          '<div class="fl4-score-right"><div class="fl4-bars">'+barsHtml+'</div></div>'+
+        '</div>'+
+        '<div class="fl4-res-nav">'+
+          '<button type="button" class="fl4-back" id="fl4-back-q">'+ICON_BACK+' Back</button>'+
+          '<div class="fl4-nav-right"><button type="button" class="fl4-btn" id="fl4-to-recs">See what to do next '+ICON_ARROW+'</button></div>'+
+        '</div>'+
+      '</div>';
+
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        var arc = root.querySelector('#fl4-ring-arc');
+        if(arc){ arc.style.transition='stroke-dashoffset 1.15s cubic-bezier(.2,.7,.2,1)'; arc.style.strokeDashoffset = (circ*(1 - R.total/48)); }
+        stage.querySelectorAll('.fl4-bar-fill').forEach(function(f){ f.style.width = f.dataset.w + '%'; });
+      }, 70);
+    });
+
+    root.querySelector('#fl4-back-q').addEventListener('click', function(){ go(N-1); });
+    root.querySelector('#fl4-to-recs').addEventListener('click', function(){ go(STEP_RECS); });
+  }
+
+  /* ---------- Recommendations screen ---------- */
+  function renderRecs(){
+    var R = state.results;
+    var needing = R.lensScores.filter(function(l){ return l.band.key !== 'clear'; })
+                              .sort(function(a,b){ return a.score-b.score; });
+    var recsInner;
+    if(needing.length === 0){
+      recsInner = '<div class="fl4-rec fl4-rec--full"><span class="fl4-rec-tag">All four</span>'+
+        '<div class="fl4-rec-body"><h4>Keep the habits current</h4>'+
+        '<p>Every lens is in clear view, which is unusual and worth protecting. Pick the lens you have maintained longest and check it is still giving you honest signal rather than comfortable routine.</p></div></div>';
+    } else {
+      recsInner = needing.map(function(l){
+        return '<div class="fl4-rec"><span class="fl4-rec-tag">Lens '+(l.li+1)+'</span>'+
+          '<div class="fl4-rec-body"><h4>'+l.lens.rec.title+'</h4>'+
+          '<p><span class="fl4-rec-status">'+l.lens.name+', '+l.band.label.toLowerCase()+' ('+l.score+' of 12).</span> '+l.lens.rec.text+'</p></div></div>';
+      }).join('');
+    }
+
+    var togetherText = 'Bring your weakest lens, '+R.weakest.lens.name+', to a colleague. Compare where each of you gathers evidence and where you do not. The point is not a high score, it is knowing which window to open next.';
+
+    stage.innerHTML =
+      '<div class="fl4-recs-screen">'+
+        '<div class="fl4-recs-head">'+
+          '<span class="fl4-verdict-label">Your priorities</span>'+
+          '<h2>Where to look next</h2>'+
+        '</div>'+
+        '<div class="fl4-recs-grid">'+recsInner+'</div>'+
+        '<div class="fl4-together">'+ICON_LENS+'<div><h4>Do this together</h4><p>'+togetherText+'</p></div></div>'+
+        '<div class="fl4-res-nav">'+
+          '<button type="button" class="fl4-back" id="fl4-back-score">'+ICON_BACK+' Back to scorecard</button>'+
+          '<div class="fl4-nav-right">'+
+            '<button type="button" class="fl4-btn fl4-btn--ghost" id="fl4-print">Print</button>'+
+            '<button type="button" class="fl4-btn fl4-btn--ghost" id="fl4-restart">Start again</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+
+    root.querySelector('#fl4-back-score').addEventListener('click', function(){ go(STEP_SCORE); });
+    root.querySelector('#fl4-restart').addEventListener('click', function(){
+      state.answers = new Array(N).fill(null); state.results = null; go(-1);
+    });
+    root.querySelector('#fl4-print').addEventListener('click', function(){ window.print(); });
+  }
+
+  /* init */
+  renderIntro();
+  setProgress();
+  fit();
+})();
+</script>
